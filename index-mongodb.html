@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>गणपती मंडळ व्यवस्थापन प्रणाली — MongoDB Version</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhai+2:wght@700&family=Lekton:wght@700&family=Modak&family=Mukta:wght@700&family=Ruwudu:wght@400..700&family=Tiro+Devanagari+Marathi&family=Yatra+One&display=swap" rel="stylesheet">
+  <style>
+    body{margin:0;font-family:"Noto Sans Devanagari",sans-serif;background:#fffaf3;color:#222}
+    header{background:linear-gradient(90deg,#ff7043,#ff9800);color:white;padding:12px 18px;font-weight:800;font-size:20px;display:flex;justify-content:space-between;align-items:center}
+    nav{background:#fff3e0;padding:8px;display:flex;gap:8px;border-bottom:1px solid #f0d7b5; flex-wrap: wrap;}
+    nav button{padding:6px 10px;border:none;border-radius:6px;cursor:pointer;background:transparent}
+    nav .active{background:#ff7043;color:white}
+    .container{max-width:1100px;margin:16px auto;padding:12px}
+    .card{background:#fff;border-radius:10px;box-shadow:0 4px 10px rgba(0,0,0,.06);padding:14px;margin-bottom:12px}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .col{flex:1 1 220px;min-width:160px}
+    label{display:block;font-size:13px;color:#444;margin-bottom:6px}
+    input,select,textarea,button{font-size:14px}
+    input,select,textarea{width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box}
+    textarea{min-height:70px}
+    button{padding:8px 12px;border-radius:8px;border:none;cursor:pointer}
+    .btn-primary{background:#169873;color:white}
+    .btn-secondary{background:#999;color:white}
+    .small{padding:6px 8px;font-size:13px}
+    .list{margin-top:10px}
+    .row-item{padding:8px;border:1px solid #eee;border-radius:6px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+    .nested-list { margin-left: 20px; border-left: 2px solid #f0d7b5; padding-left: 10px; }
+    table{width:100%;border-collapse:collapse;margin-top:10px}
+    th,td{border:1px solid #e8dcc0;padding:8px;text-align:left}
+    th{background:#fff3d4}
+    .dashboard{display:flex;gap:12px;flex-wrap:wrap}
+    .dash-card{background:#fffef8;border:1px solid #f1d9a6;border-radius:8px;padding:10px;min-width:180px}
+    .muted{color:#666;font-size:13px}
+    .logo-row{display:flex;gap:12px;align-items:center}
+    .logo-preview{max-height:80px;border:1px solid #eee;padding:6px;background:white}
+    .report-group-name {
+      color: #ff7043;
+      font-size: 28px;
+      font-family: 'Baloo Bhai 2', 'Noto Sans Devanagari', sans-serif;
+      font-weight: 700;
+    }
+    .report-meta-item {
+        display: block;
+        margin-top: 4px;
+    }
+    .report-section-header {
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 5px;
+      
+      margin-top: 20px;
+    }
+    .loading {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0,0,0,0.8);
+      color: white;
+      padding: 20px 40px;
+      border-radius: 10px;
+      z-index: 9999;
+    }
+    @media print {
+      @import url('https://fonts.googleapis.com/css2?family=Baloo+Bhai+2:wght@700&family=Lekton:wght@700&family=Modak&family=Mukta:wght@700&family=Ruwudu:wght@400..700&family=Tiro+Devanagari+Marathi&family=Yatra+One&display=swap');
+      body {
+        background: white !important;
+        color: black !important;
+        font-size: 12pt;
+      }
+      header, nav, #secRegister, #secLogin, #page-dashboard, #page-info, #page-members, #page-committee, #page-expenses, #page-signatures, #page-donations, .container > section > div:last-child {
+        display: none !important;
+      }
+      #secApp, #page-report {
+        display: block !important;
+        margin: 0; padding: 0; max-width: none;
+      }
+      .container {
+        margin: 0 auto; padding: 20px; max-width: 100%;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+      }
+      .report-group-name {
+        color: black !important;
+      }
+      th {
+          background-color: #f2f2f2 !important;
+          -webkit-print-color-adjust: exact;
+          color-adjust: exact;
+      }
+      tr, td, .row-item {
+        page-break-inside: avoid !important;
+      }
+      .report-section-header {
+        page-break-after: avoid !important;
+        page-break-before: auto !important;
+        border-bottom: 2px solid #999;
+        margin-top: 28px;
+      }
+      #reportSignatures {
+        page-break-inside: avoid !important;
+      }
+    }
+    @media (max-width:720px){ .row{flex-direction:column} .logo-row{flex-direction:column;align-items:flex-start} }
+  </style>
+</head>
+<body>
+  <div id="loading" class="loading">Loading...</div>
+  
+  <header>
+    <div>गणपती मंडळ व्यवस्थापन प्रणाली</div>
+    <div id="headerRight"></div>
+  </header>
+
+  <nav id="mainNav" style="display:none">
+    <button onclick="navOpen('dashboard')" id="navDashboard">Dashboard</button>
+    <button onclick="navOpen('info')" id="navInfo">Info</button>
+    <button onclick="navOpen('members')" id="navMembers">Members</button>
+    <button onclick="navOpen('committee')" id="navCommittee">Executive Committee</button>
+    <button onclick="navOpen('donations')" id="navDonations">Donations</button>
+    <button onclick="navOpen('expenses')" id="navExpenses">Expenses</button>
+    <button onclick="navOpen('signatures')" id="navSign">Signatures</button>
+    <button onclick="navOpen('report')" id="navReport">Report</button>
+  </nav>
+
+  <div class="container">
+
+    <section id="secRegister" class="card">
+      <h3>📝 नवीन Group Register करा</h3>
+      <div class="row">
+        <div class="col"><label>Group Name</label><input id="regGroup" placeholder="उदा. गणपती मंडळ"/></div>
+        <div class="col"><label>Login ID</label><input id="regId" placeholder="उदा. gangapti123"/></div>
+        <div class="col"><label>Password</label><input id="regPass" type="password"/></div>
+      </div>
+      <div style="margin-top:10px">
+        <button class="btn-primary" onclick="doRegister()">Register</button>
+        <button class="btn-secondary" onclick="showSection('secLogin')">Login</button>
+      </div>
+      <p id="regMsg" class="muted"></p>
+    </section>
+
+    <section id="secLogin" class="card" style="display:none">
+      <h3>🔑 Login</h3>
+      <div class="row">
+        <div class="col"><label>Login ID</label><input id="loginId"/></div>
+        <div class="col"><label>Password</label><input id="loginPass" type="password"/></div>
+      </div>
+      <div style="margin-top:10px">
+        <button class="btn-primary" onclick="doLogin()">Login</button>
+        <button class="btn-secondary" onclick="showSection('secRegister')">Register</button>
+      </div>
+      <p id="loginMsg" class="muted"></p>
+    </section>
